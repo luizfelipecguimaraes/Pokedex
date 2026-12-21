@@ -1,0 +1,49 @@
+# Credenciais e variáveis de ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node.js
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Testes e cobertura
+.coverage
+htmlcov/
+coverage/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dados e armazenamento local
+/data/
+/datasets/
+/uploads/
+/backups/
+/artifacts/
+*.db
+*.sqlite3
+*.dump
+*.backup
+
+# Logs
+*.log
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
