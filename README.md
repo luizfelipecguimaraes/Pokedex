@@ -1,5 +1,49 @@
 # Pokédex
 
+## Ambiente de desenvolvimento com Docker Compose
+
+Com o Docker Desktop em execução no modo de contêineres Linux, abra o CMD na raiz do repositório (`Code`), onde está o arquivo `compose.yaml`.
+
+### Configurar o ambiente
+
+Na primeira execução, crie o arquivo `.env.dev` ao lado de `compose.yaml`. Substitua o valor de `POSTGRES_PASSWORD` por uma senha local antes de iniciar o banco. Esse arquivo é ignorado pelo Git.
+
+```text
+POSTGRES_DB=pokedex_dev
+POSTGRES_USER=pokedex_dev
+POSTGRES_PASSWORD=SUA_SENHA_LOCAL
+```
+
+### Subir os serviços e aplicar as migrações
+
+```cmd
+docker compose --env-file .env.dev config --quiet
+docker compose --env-file .env.dev up -d --build --wait
+docker compose --env-file .env.dev ps
+docker compose --env-file .env.dev exec backend python -m alembic upgrade head
+```
+
+A validação com `config --quiet` termina sem saída quando a configuração é válida. Na listagem de serviços, `frontend` e `backend` devem estar em execução, e `db` deve aparecer como `healthy`.
+
+### Validar a aplicação
+
+```cmd
+docker compose --env-file .env.dev exec backend python -m alembic current
+curl.exe -i http://127.0.0.1:5174/api/ready
+```
+
+O Alembic mostra a revisão aplicada. Na primeira migração, o resultado é `0001 (head)`. A chamada a `/api/ready` deve retornar HTTP `200` com `{"status":"ready"}`. Ela entra pelo frontend, passa pelo proxy do Vite e chega ao backend, que executa `SELECT 1` no PostgreSQL.
+
+Abra a [aplicação local](http://127.0.0.1:5174/) e confira se **API da coleção** aparece como **Disponível**.
+
+### Encerrar o ambiente
+
+```cmd
+docker compose --env-file .env.dev down
+```
+
+O volume `postgres_data` preserva os dados de desenvolvimento entre execuções. O banco descartável de testes usa uma configuração separada em `infra/compose.test.yaml`.
+
 ## Conexão com o PostgreSQL de teste
 
 Execute os comandos no CMD a partir da raiz do repositório, com o Docker Desktop em execução e as dependências de `backend/requirements.txt` instaladas em `backend/.venv`.
