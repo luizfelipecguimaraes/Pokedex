@@ -1,11 +1,9 @@
 from fastapi import FastAPI
+from app.modules.operations.router import router as operations_router
 
 app = FastAPI(
     title="Pokédex API",
     version="0.1.0"
 )
 
-
-@app.get("/health", tags=["Health"])
-def verificar_saude():
-    return {"status": "ok"}
+app.include_router(operations_router)
