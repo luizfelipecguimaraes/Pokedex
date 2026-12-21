@@ -26,3 +26,14 @@ O banco `pokedex_test` usa a porta local `127.0.0.1:55432` e armazena os dados e
 ```cmd
 docker compose --env-file backend/.env -f infra/compose.test.yaml down
 ```
+
+## Migrações do banco de teste
+
+Com o banco em execução, abra o CMD em `backend`. O Alembic usa a conexão configurada para a API. A primeira revisão cria a tabela `colecao` e insere a coleção compartilhada de ID 1.
+
+```cmd
+.venv\Scripts\python.exe -m alembic upgrade head
+.venv\Scripts\python.exe -m alembic current
+```
+
+Na primeira versão, `current` exibe `0001 (head)`. O Alembic registra a revisão aplicada em `alembic_version`, por isso repetir o upgrade preserva a coleção.
