@@ -4,6 +4,48 @@
 
 Com o Docker Desktop em execução no modo de contêineres Linux, abra o CMD na raiz do repositório (`Code`), onde está o arquivo `compose.yaml`.
 
+## Ambiente de produção — validação local
+
+Execute os comandos no CMD, na raiz do repositório, com o Docker Desktop em execução. O projeto Compose `pokedex-prod` usa rede e volume próprios. O Nginx serve o frontend em `127.0.0.1:8080` e encaminha as chamadas da API ao backend.
+
+### Configurar e iniciar
+
+Na primeira execução, crie `.env.prod` ao lado de `compose.prod.yaml`. Escolha uma senha exclusiva para esse ambiente e mantenha o arquivo fora do Git.
+
+```text
+POSTGRES_DB=pokedex_prod
+POSTGRES_USER=pokedex_prod
+POSTGRES_PASSWORD=SUBSTITUA_POR_UMA_SENHA_PROPRIA
+```
+
+Valide a configuração, inicie os serviços e aplique as migrações:
+
+```cmd
+docker compose --env-file .env.prod -f compose.prod.yaml config --quiet
+docker compose --env-file .env.prod -f compose.prod.yaml up -d --build --wait
+docker compose --env-file .env.prod -f compose.prod.yaml exec backend python -m alembic upgrade head
+```
+
+### Validar
+
+```cmd
+docker compose --env-file .env.prod -f compose.prod.yaml ps
+docker compose --env-file .env.prod -f compose.prod.yaml exec backend python -m alembic current
+curl.exe -i http://127.0.0.1:8080/api/ready
+```
+
+Confira se o banco aparece como `healthy` e se o Alembic mostra a revisão atual com `(head)`. Na primeira migração, o resultado é `0001 (head)`.
+
+A chamada a `/api/ready` deve retornar HTTP `200` com `{"status":"ready"}`. Ela passa pelo Nginx e chega ao FastAPI, que executa `SELECT 1` no PostgreSQL. Abra a [aplicação local](http://127.0.0.1:8080/) e confira se **API da coleção** aparece como **Disponível**.
+
+### Encerrar
+
+```cmd
+docker compose --env-file .env.prod -f compose.prod.yaml down
+```
+
+Esse comando encerra os serviços e preserva o volume do banco para a próxima execução.
+
 ### Configurar o ambiente
 
 Na primeira execução, crie o arquivo `.env.dev` ao lado de `compose.yaml`. Substitua o valor de `POSTGRES_PASSWORD` por uma senha local antes de iniciar o banco. Esse arquivo é ignorado pelo Git.
