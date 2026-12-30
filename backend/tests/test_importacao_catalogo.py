@@ -443,3 +443,34 @@ def test_recarga_preserva_variantes_referencias_e_impressoes():
         assert antes[reverse_016]["acabamento"] == "REVERSE_FOIL"
         assert antes[normal_016]["impressao_id"] == antes[reverse_016]["impressao_id"]
         assert antes[normal_016]["impressao_id"] != antes[normal_017]["impressao_id"]
+
+def test_impressao_sem_imagem_grava_null():
+    set_id = "portuguese/scarlet-violet-151"
+    numero = f"teste-sem-imagem-{uuid4()}"
+    expansao = ExpansaoCardCorpus.model_validate({
+        "id": set_id,
+        "catalog": "portuguese",
+        "language": "pt",
+        "name": "151",
+        "era": {"id": "portuguese/scarlet-violet", "name": "Escarlate e Violeta"},
+        "cardCount": 1,
+        "cards": [{
+            "id": numero,
+            "set": set_id,
+            "name": "Impressão de teste sem imagem",
+            "language": "pt",
+            "number": {"short": numero, "printed": numero},
+            "variants": [],
+        }],
+    })
+
+    with get_engine().connect() as conexao:
+        assert conexao.scalar(text("SELECT current_database()")) == "pokedex_test"
+        ids = resolver_impressoes_cardcorpus(conexao, expansao)
+        impressao_id = ids[f"{set_id}/{numero}"]
+
+        imagem_nula = conexao.execute(
+            text("SELECT imagem_url IS NULL FROM impressao WHERE id = :id"),
+            {"id": impressao_id},
+        ).scalar_one()
+        assert imagem_nula is True

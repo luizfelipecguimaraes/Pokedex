@@ -42,8 +42,7 @@ class RegistroComImagemCardCorpus(BaseModel):
             return None
 
         return f"https://img.cardcorpus.com/s1/480/{quote(imagem_id, safe='')}.avif"
-
-    
+  
 class VarianteCardCorpus(RegistroComImagemCardCorpus):
     id: TextoIdentificador
     finish: AcabamentoCardCorpus
